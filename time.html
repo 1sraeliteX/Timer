@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            background: black;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+        #timer {
+            color: white;
+            font-size: 300px;
+            font-family: 'Arial', sans-serif;
+            font-weight: bold;
+            letter-spacing: 10px;
+        }
+        #debug {
+            color: #00ff00;
+            font-size: 20px;
+            margin-top: 50px;
+            font-family: monospace;
+        }
+        #startBtn {
+            padding: 20px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background-color: #00cc00;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Arial', sans-serif;
+        }
+        #startBtn:hover {
+            background-color: #00aa00;
+            transform: scale(1.05);
+        }
+        #startBtn:active {
+            transform: scale(0.95);
+        }
+        #inputContainer {
+            display: flex;
+            gap: 15px;
+            margin-top: 50px;
+            align-items: center;
+            justify-content: center;
+        }
+        .timeInput {
+            width: 70px;
+            padding: 10px;
+            font-size: 20px;
+            text-align: center;
+            border: 2px solid #00cc00;
+            background-color: #1a1a1a;
+            color: white;
+            border-radius: 5px;
+            font-family: 'Arial', sans-serif;
+        }
+        .timeInput:focus {
+            outline: none;
+            border-color: #00aa00;
+            box-shadow: 0 0 10px #00cc00;
+        }
+        .inputLabel {
+            color: white;
+            font-size: 16px;
+            font-family: 'Arial', sans-serif;
+            margin: 0 5px;
+        }
+        #setTimeBtn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background-color: #0066ff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Arial', sans-serif;
+        }
+        #setTimeBtn:hover {
+            background-color: #0052cc;
+            transform: scale(1.05);
+        }
+        #buttonContainer {
+            display: flex;
+            gap: 20px;
+            margin-top: 80px;
+        }
+        #restartBtn {
+            padding: 20px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff6600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Arial', sans-serif;
+        }
+        #restartBtn:hover {
+            background-color: #dd5500;
+            transform: scale(1.05);
+        }
+        #restartBtn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div id="timer">01:00:00</div>
+    <div id="debug">Debug info...</div>
+    
+    <div id="inputContainer">
+        <input type="number" id="hoursInput" class="timeInput" min="0" max="24" value="1" placeholder="HH">
+        <span class="inputLabel">:</span>
+        <input type="number" id="minutesInput" class="timeInput" min="0" max="59" value="0" placeholder="MM">
+        <span class="inputLabel">:</span>
+        <input type="number" id="secondsInput" class="timeInput" min="0" max="59" value="0" placeholder="SS">
+        <button id="setTimeBtn">SET</button>
+    </div>
+    
+    <div id="buttonContainer">
+        <button id="startBtn">START</button>
+        <button id="restartBtn">RESTART</button>
+    </div>
+
+    <script>
+        let seconds = 3600; // 1 hour
+        let initialSeconds = 3600;
+        const timer = document.getElementById('timer');
+        const debug = document.getElementById('debug');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const hoursInput = document.getElementById('hoursInput');
+        const minutesInput = document.getElementById('minutesInput');
+        const secondsInput = document.getElementById('secondsInput');
+        const setTimeBtn = document.getElementById('setTimeBtn');
+        let isRunning = false;
+        let intervalId = null;
+        
+        function updateTimer() {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            
+            // Ensure 2-digit format for each component
+            const hStr = h < 10 ? '0' + h : '' + h;
+            const mStr = m < 10 ? '0' + m : '' + m;
+            const sStr = s < 10 ? '0' + s : '' + s;
+            
+            const timeDisplay = `${hStr}:${mStr}:${sStr}`;
+            
+            timer.textContent = timeDisplay;
+            debug.textContent = '';
+            
+            seconds--;
+            
+            // Stop at 0
+            if (seconds < 0) {
+                seconds = 0;
+                clearInterval(intervalId);
+                isRunning = false;
+                startBtn.textContent = 'START';
+                startBtn.style.backgroundColor = '#00cc00';
+            }
+        }
+        
+        function displayTimer() {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            
+            // Ensure 2-digit format for each component
+            const hStr = h < 10 ? '0' + h : '' + h;
+            const mStr = m < 10 ? '0' + m : '' + m;
+            const sStr = s < 10 ? '0' + s : '' + s;
+            
+            const timeDisplay = `${hStr}:${mStr}:${sStr}`;
+            timer.textContent = timeDisplay;
+            debug.textContent = '';
+        }
+        
+        function updateInputsFromSeconds() {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            
+            hoursInput.value = h;
+            minutesInput.value = m;
+            secondsInput.value = s;
+        }
+        
+        // Initial display
+        displayTimer();
+        updateInputsFromSeconds();
+        
+        // Set time button click handler
+        setTimeBtn.addEventListener('click', function() {
+            const h = parseInt(hoursInput.value) || 0;
+            const m = parseInt(minutesInput.value) || 0;
+            const s = parseInt(secondsInput.value) || 0;
+            
+            // Validate input
+            if (h < 0 || h > 24 || m < 0 || m > 59 || s < 0 || s > 59) {
+                alert('Please enter valid time values (HH: 0-24, MM: 0-59, SS: 0-59)');
+                return;
+            }
+            
+            seconds = h * 3600 + m * 60 + s;
+            initialSeconds = seconds;
+            
+            clearInterval(intervalId);
+            isRunning = false;
+            startBtn.textContent = 'START';
+            startBtn.style.backgroundColor = '#00cc00';
+            displayTimer();
+        });
+        
+        // Start button click handler
+        startBtn.addEventListener('click', function() {
+            if (!isRunning) {
+                // Start the countdown
+                isRunning = true;
+                startBtn.textContent = 'PAUSE';
+                startBtn.style.backgroundColor = '#ff9900';
+                intervalId = setInterval(updateTimer, 1000);
+            } else {
+                // Pause the countdown
+                isRunning = false;
+                startBtn.textContent = 'RESUME';
+                startBtn.style.backgroundColor = '#0066ff';
+                clearInterval(intervalId);
+            }
+        });
+        
+        // Restart button click handler
+        restartBtn.addEventListener('click', function() {
+            clearInterval(intervalId);
+            isRunning = false;
+            seconds = initialSeconds;
+            startBtn.textContent = 'START';
+            startBtn.style.backgroundColor = '#00cc00';
+            displayTimer();
+        });
+    </script>
+</body>
+</html>
